@@ -1,0 +1,19 @@
+<%- include('partials/header') %>
+
+<div class="card">
+  <h1><%= message %></h1>
+  <p class="muted">You are logged in as <strong><%= user.userType %></strong>.</p>
+
+  <div class="tiles">
+    <a class="tile" href="/products">
+      <strong>Products</strong>
+      <span>View, add, edit and delete products</span>
+    </a>
+    <a class="tile" href="/settings">
+      <strong>Settings</strong>
+      <span>Only available to Administrators</span>
+    </a>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,19 @@
+{
+  "name": "auth-service-frontend",
+  "version": "1.0.0",
+  "description": "Express.js frontend for the Auth Service Spring Boot API",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0"
+  }
+}

@@ -1,0 +1,41 @@
+<%- include('../partials/header') %>
+
+<div class="card narrow">
+  <h1><%= title %></h1>
+
+  <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+  <form action="<%= product.id ? '/products/' + product.id : '/products' %>" method="post">
+    <label for="name">Name</label>
+    <input id="name" name="name" value="<%= product.name || '' %>" maxlength="100" required>
+    <% if (fieldErrors.name) { %><div class="field-error"><%= fieldErrors.name %></div><% } %>
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="3" maxlength="500"><%= product.description || '' %></textarea>
+    <% if (fieldErrors.description) { %><div class="field-error"><%= fieldErrors.description %></div><% } %>
+
+    <label for="category">Category</label>
+    <input id="category" name="category" value="<%= product.category || '' %>" maxlength="50">
+    <% if (fieldErrors.category) { %><div class="field-error"><%= fieldErrors.category %></div><% } %>
+
+    <div class="row">
+      <div>
+        <label for="price">Price</label>
+        <input id="price" name="price" type="number" step="0.01" min="0.01" value="<%= product.price || '' %>" required>
+        <% if (fieldErrors.price) { %><div class="field-error"><%= fieldErrors.price %></div><% } %>
+      </div>
+      <div>
+        <label for="quantity">Quantity</label>
+        <input id="quantity" name="quantity" type="number" step="1" min="0" value="<%= product.quantity ?? '' %>" required>
+        <% if (fieldErrors.quantity) { %><div class="field-error"><%= fieldErrors.quantity %></div><% } %>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a href="/products" class="btn">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save</button>
+    </div>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>

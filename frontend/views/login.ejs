@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+
+<div class="card narrow">
+  <h1>Login</h1>
+
+  <% if (error) { %>
+    <div class="alert alert-error">
+      <%= error %>
+      <% if (unverified) { %>
+        <a href="/verify-otp?username=<%= encodeURIComponent(username) %>">Verify now</a>
+      <% } %>
+    </div>
+  <% } %>
+
+  <form action="/login" method="post">
+    <label for="username">Username</label>
+    <input id="username" name="username" value="<%= username %>" maxlength="50" required autofocus>
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" maxlength="64" required>
+
+    <button type="submit" class="btn btn-primary btn-block">Login</button>
+  </form>
+
+  <p class="muted center">New here? <a href="/signup">Create an account</a></p>
+</div>
+
+<%- include('partials/footer') %>

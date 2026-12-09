@@ -1,0 +1,25 @@
+<%- include('partials/header') %>
+
+<div class="card narrow">
+  <h1>Verify your account</h1>
+  <p class="muted">Enter the OTP generated during sign-up. It is valid for 5 minutes.</p>
+
+  <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+  <form action="/verify-otp" method="post">
+    <label for="username">Username</label>
+    <input id="username" name="username" value="<%= username %>" maxlength="50" required>
+
+    <label for="otp">OTP</label>
+    <input id="otp" name="otp" inputmode="numeric" pattern="\d{4,8}" maxlength="8" autocomplete="one-time-code" required>
+
+    <button type="submit" class="btn btn-primary btn-block">Verify</button>
+  </form>
+
+  <form action="/resend-otp" method="post" class="center">
+    <input type="hidden" name="username" value="<%= username %>">
+    <button type="submit" class="btn btn-link">Didn't get it? Generate a new OTP</button>
+  </form>
+</div>
+
+<%- include('partials/footer') %>

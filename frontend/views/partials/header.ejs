@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Auth Service</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a href="/" class="brand">Auth Service</a>
+    <nav>
+      <% if (user) { %>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/products">Products</a>
+        <% if (user.userType === 'Administrator') { %><a href="/settings">Settings</a><% } %>
+        <span class="user-badge"><%= user.username %> <small>(<%= user.userType %>)</small></span>
+        <form action="/logout" method="post" class="inline">
+          <button type="submit" class="btn btn-link">Logout</button>
+        </form>
+      <% } else { %>
+        <a href="/login">Login</a>
+        <a href="/signup">Sign Up</a>
+      <% } %>
+    </nav>
+  </div>
+</header>
+<main class="container">
+  <% if (flash) { %>
+    <div class="alert alert-<%= flash.type %>"><%= flash.message %></div>
+  <% } %>

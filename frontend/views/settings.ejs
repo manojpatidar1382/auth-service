@@ -1,0 +1,16 @@
+<%- include('partials/header') %>
+
+<div class="card">
+  <% if (allowed) { %>
+    <h1>Settings</h1>
+    <div class="alert alert-success"><%= message %></div>
+    <p class="muted">This page is visible only to users with the Administrator role.</p>
+  <% } else { %>
+    <h1>Access denied</h1>
+    <div class="alert alert-error"><%= message %></div>
+    <p class="muted">Settings can only be accessed by Administrators.</p>
+    <a href="/dashboard" class="btn">Back to Dashboard</a>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

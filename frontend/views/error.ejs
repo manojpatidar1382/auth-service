@@ -1,0 +1,12 @@
+<%- include('partials/header') %>
+
+<div class="card narrow center">
+  <h1 class="error-title"><%= message %></h1>
+  <% if (typeof showLogin !== 'undefined' && showLogin && !user) { %>
+    <a href="/login" class="btn btn-primary">Try again</a>
+  <% } else { %>
+    <a href="/" class="btn">Go to home</a>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>
