@@ -19,51 +19,134 @@ Features:
 - **Backend:** Java 17, Spring Boot 3.5, Spring Security, Spring Data JPA, PostgreSQL, JJWT, springdoc-openapi, Lombok, JUnit 5
 - **Frontend:** Node.js, Express.js 5, EJS templates
 
-## Running the application
+## Setup and running
 
-The only requirement is **Java 17 or newer**.
+Repository: https://github.com/manojpatidar1382/auth-service
+
+### 1. Prerequisites
+
+| Tool    | Version     | Needed for | Check with      |
+|---------|-------------|------------|-----------------|
+| JDK     | 17 or newer | Backend    | `java -version` and `javac -version` |
+| Maven   | 3.6.3+      | Backend (optional, the Maven Wrapper is included) | `mvn -v` |
+| Node.js | 18 or newer | Frontend   | `node -v`       |
+| Git     | any         | Cloning    | `git --version` |
+
+PostgreSQL and Docker are **not** required - an embedded PostgreSQL server is started automatically.
+An internet connection is needed on the first run to download dependencies, and for the sign-up country check.
+
+> Make sure a full **JDK** is installed, not only a JRE (`javac -version` must work). If you have several JDKs,
+> point `JAVA_HOME` to a JDK 17+ before running Maven, e.g. `export JAVA_HOME=/path/to/jdk-21`.
+
+### 2. Clone the repository
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/manojpatidar1382/auth-service.git
 cd auth-service
+```
+
+### 3. Start the backend (Spring Boot API)
+
+```bash
 mvn spring-boot:run
 ```
 
-If Maven is not installed use the wrapper: `./mvnw spring-boot:run` (Linux/Mac) or `mvnw.cmd spring-boot:run` (Windows).
+Without Maven installed, use the wrapper instead:
 
-No database setup is needed. When no database is configured the application starts an **embedded PostgreSQL** server
-automatically, and the tables are created on startup. The data is reset every time the application restarts.
+```bash
+./mvnw spring-boot:run        # Linux / Mac
+mvnw.cmd spring-boot:run      # Windows
+```
 
-The app runs on http://localhost:8080 and opening it redirects to Swagger UI.
+The first start takes a minute or two while Maven downloads the dependencies (including the PostgreSQL binaries).
+The backend is ready when the log shows:
 
-### Running the frontend
+```
+DB_URL not set - started embedded PostgreSQL on port 5xxxx
+Started AuthServiceApplication in 3.1 seconds
+```
 
-Requires **Node.js 18 or newer**. Start the backend first, then in a second terminal:
+The API now runs on **http://localhost:8080**. Opening it in the browser redirects to **Swagger UI**
+(http://localhost:8080/swagger-ui.html), where every endpoint can be tried out.
+
+The database tables are created automatically. Data is kept only while the application is running and is reset on restart.
+
+### 4. Start the frontend (Express.js)
+
+Keep the backend running and open a **second terminal** in the project folder:
 
 ```bash
 cd frontend
-npm install
+npm install       # first time only
 npm start
 ```
 
-Open http://localhost:3000. The UI has pages for sign-up, OTP verification, login, dashboard, settings and products.
+The frontend is ready when it prints `Frontend running on http://localhost:3000 (API: http://localhost:8080)`.
+Open **http://localhost:3000** in the browser.
 
-| Variable        | Default                 | Description                          |
-|-----------------|-------------------------|--------------------------------------|
-| `API_URL`       | `http://localhost:8080` | URL of the Spring Boot API           |
-| `PORT`          | `3000`                  | Frontend port                        |
-| `COOKIE_SECRET` | random on each start    | Secret used to sign the session cookie |
+### 5. Try it out
 
-### Using your own PostgreSQL
+1. **Sign up** at http://localhost:3000/signup, e.g. username `john_smith01`, email `john_smith@example.com`,
+   password `Secret@123`, user type `Standard User`.
+2. You are taken to **Verify OTP** - the OTP is shown at the top of the page (it is also printed in the backend log).
+3. **Login** - you land on the **Dashboard** showing `Welcome john_smith01`.
+4. A wrong password redirects to the **Error** page showing `Login Failed`.
+5. **Products** - add, edit, delete, search, filter, sort and page through products.
+6. **Settings** - shows "Access denied" for a Standard User. Sign up a second user with user type `Administrator` to open it.
+7. **Logout** - shows `john_smith01 Logged Out`; the dashboard is no longer accessible with the old session.
 
-Create a database and pass the connection details as environment variables:
+The same flow can be run against the API directly with Swagger UI or the Postman collection (see [API documentation](#api-documentation)).
+
+### 6. Run the tests (optional)
+
+```bash
+mvn test
+```
+
+The tests use the embedded PostgreSQL as well and do not need any setup.
+
+### 7. Stop the applications
+
+Press `Ctrl + C` in each terminal.
+
+### Using your own PostgreSQL (optional)
+
+Create a database and pass the connection details as environment variables when starting the backend:
 
 ```bash
 createdb auth_db
 DB_URL=jdbc:postgresql://localhost:5432/auth_db DB_USERNAME=postgres DB_PASSWORD=yourpassword mvn spring-boot:run
 ```
 
-### Configuration
+On Windows (PowerShell):
+
+```powershell
+$env:DB_URL="jdbc:postgresql://localhost:5432/auth_db"; $env:DB_USERNAME="postgres"; $env:DB_PASSWORD="yourpassword"
+mvn spring-boot:run
+```
+
+With an external database the data is kept between restarts.
+
+### Troubleshooting
+
+| Problem | Solution |
+|---------|----------|
+| `release version 17 not supported` or `No compiler is provided` | Maven is running on an old JDK or a JRE. Set `JAVA_HOME` to a JDK 17+ |
+| `No plugin found for prefix 'spring-boot'` | The command was run outside the project folder. `cd auth-service` first |
+| `Port 8080 was already in use` | Stop the other application, or start with another port: `PORT=8081 mvn spring-boot:run` and run the frontend with `API_URL=http://localhost:8081 npm start` |
+| Frontend shows "backend API is not reachable" | Start the backend first and check that `API_URL` points to it |
+| Embedded PostgreSQL fails to start when running as `root` | PostgreSQL refuses to run as root - run as a normal user, or use your own PostgreSQL via `DB_URL` |
+| Sign-up shows country "Unknown" | The location service (ip-api.com) could not be reached; the sign-up is allowed by default (see Design notes) |
+
+### Frontend configuration
+
+| Variable        | Default                 | Description                            |
+|-----------------|-------------------------|----------------------------------------|
+| `API_URL`       | `http://localhost:8080` | URL of the Spring Boot API             |
+| `PORT`          | `3000`                  | Frontend port                          |
+| `COOKIE_SECRET` | random on each start    | Secret used to sign the session cookie |
+
+### Backend configuration
 
 All settings are in `src/main/resources/application.properties`. The ones you may want to change:
 
@@ -76,11 +159,6 @@ All settings are in `src/main/resources/application.properties`. The ones you ma
 | `app.signup.blocked-countries`       | `SY,AF,IR,KP,CU`   | ISO country codes not allowed to sign up                            |
 | `app.otp.include-in-response`        | `true`             | Return the OTP in the API response (no email/SMS provider is set up) |
 
-### Running the tests
-
-```bash
-mvn test
-```
 
 ## API documentation
 
